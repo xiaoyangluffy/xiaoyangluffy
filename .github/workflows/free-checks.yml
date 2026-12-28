@@ -1,0 +1,28 @@
+name: Free repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-automation:
+    name: Verify free automation configs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Verify required files
+        run: |
+          set -e
+          for f in README.md .github/dependabot.yml .github/workflows/welcome.yml; do
+            test -s "$f" && echo "OK: $f"
+          done
+          grep -q "version: 2" .github/dependabot.yml
+          grep -q "actions/first-interaction" .github/workflows/welcome.yml
+          echo "Free automation configs verified."
